@@ -1,0 +1,676 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <title>Blood Donors - LifeBlood Portal</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+  <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+  <style>
+    body {
+      font-family: 'Inter', sans-serif;
+      margin: 0;
+      padding: 0;
+      background: linear-gradient(135deg, #f5f7fa 0%, #c3cfe2 100%);
+      min-height: 100vh;
+    }
+    
+    .navbar {
+      background: rgba(255, 255, 255, 0.95);
+      backdrop-filter: blur(10px);
+      color: #333;
+      padding: 1rem 2rem;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      box-shadow: 0 2px 20px rgba(0,0,0,0.1);
+      position: sticky;
+      top: 0;
+      z-index: 100;
+    }
+    
+    .nav-brand {
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+    }
+    
+    .nav-brand i {
+      color: #dc2626;
+      font-size: 1.5rem;
+    }
+    
+    .nav-brand h1 {
+      margin: 0;
+      font-size: 1.5rem;
+      font-weight: 700;
+      color: #1f2937;
+    }
+    
+    .nav-links {
+      display: flex;
+      align-items: center;
+      gap: 1rem;
+    }
+    
+    .nav-link {
+      color: #374151;
+      text-decoration: none;
+      padding: 0.5rem 1rem;
+      border-radius: 8px;
+      font-weight: 500;
+      transition: all 0.3s ease;
+    }
+    
+    .nav-link:hover {
+      background: #fee2e2;
+      color: #dc2626;
+    }
+    
+    .logout-btn {
+      background: #ef4444;
+      color: white !important;
+    }
+    
+    .logout-btn:hover {
+      background: #dc2626;
+      color: white !important;
+    }
+    
+    .page-container {
+      max-width: 1200px;
+      margin: 0 auto;
+      padding: 2rem;
+    }
+    
+    .page-header {
+      text-align: center;
+      margin-bottom: 3rem;
+    }
+    
+    .header-icon {
+      width: 80px;
+      height: 80px;
+      background: linear-gradient(135deg, #fee2e2, #fecaca);
+      border-radius: 50%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      margin: 0 auto 1rem;
+      color: #dc2626;
+      font-size: 2rem;
+    }
+    
+    .page-header h1 {
+      font-size: 2rem;
+      color: #1f2937;
+      margin-bottom: 0.5rem;
+    }
+    
+    .page-header p {
+      color: #6b7280;
+      font-size: 1rem;
+    }
+    
+    .search-container {
+      background: white;
+      padding: 2rem;
+      border-radius: 20px;
+      box-shadow: 0 10px 40px rgba(0,0,0,0.1);
+      margin-bottom: 2rem;
+    }
+    
+    .search-header {
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+      margin-bottom: 1.5rem;
+      color: #1f2937;
+    }
+    
+    .search-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+      gap: 1rem;
+      margin-bottom: 1.5rem;
+    }
+    
+    .form-group {
+      margin-bottom: 1rem;
+    }
+    
+    .form-group label {
+      display: block;
+      margin-bottom: 0.5rem;
+      font-weight: 600;
+      color: #374151;
+      font-size: 0.9rem;
+    }
+    
+    .input-group {
+      position: relative;
+    }
+    
+    .input-group i {
+      position: absolute;
+      left: 1rem;
+      top: 50%;
+      transform: translateY(-50%);
+      color: #9ca3af;
+      font-size: 1rem;
+    }
+    
+    .input-group input,
+    .input-group select {
+      width: 100%;
+      padding: 0.75rem 1rem 0.75rem 2.5rem;
+      border: 2px solid #e5e7eb;
+      border-radius: 12px;
+      font-size: 1rem;
+      transition: all 0.3s ease;
+      font-family: inherit;
+    }
+    
+    .input-group input:focus,
+    .input-group select:focus {
+      outline: none;
+      border-color: #dc2626;
+      box-shadow: 0 0 0 3px rgba(220, 38, 38, 0.1);
+    }
+    
+    .input-group input::placeholder {
+      color: #9ca3af;
+    }
+    
+    .search-actions {
+      display: flex;
+      gap: 1rem;
+      justify-content: center;
+    }
+    
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.5rem;
+      padding: 1rem 2rem;
+      border: none;
+      border-radius: 12px;
+      font-size: 1rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.3s ease;
+      text-decoration: none;
+      justify-content: center;
+    }
+    
+    .btn-primary {
+      background: linear-gradient(135deg, #dc2626, #b91c1c);
+      color: white;
+      box-shadow: 0 4px 15px rgba(220, 38, 38, 0.3);
+    }
+    
+    .btn-primary:hover {
+      background: linear-gradient(135deg, #b91c1c, #991b1b);
+      transform: translateY(-2px);
+      box-shadow: 0 6px 20px rgba(220, 38, 38, 0.4);
+    }
+    
+    .btn-secondary {
+      background: #f3f4f6;
+      color: #374151;
+      border: 2px solid #e5e7eb;
+    }
+    
+    .btn-secondary:hover {
+      background: #e5e7eb;
+      border-color: #d1d5db;
+      transform: translateY(-2px);
+    }
+    
+    .results-container {
+      background: white;
+      border-radius: 20px;
+      box-shadow: 0 10px 40px rgba(0,0,0,0.1);
+      overflow: hidden;
+    }
+    
+    .results-header {
+      padding: 1.5rem 2rem;
+      border-bottom: 1px solid #e5e7eb;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      background: linear-gradient(135deg, #fee2e2, #fecaca);
+    }
+    
+    .results-header h3 {
+      margin: 0;
+      color: #1f2937;
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+    }
+    
+    .results-count {
+      color: #6b7280;
+      font-size: 0.9rem;
+    }
+    
+    .donors-grid {
+      padding: 2rem;
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(350px, 1fr));
+      gap: 1.5rem;
+    }
+    
+    .donor-card {
+      border: 2px solid #e5e7eb;
+      border-radius: 16px;
+      padding: 1.5rem;
+      transition: all 0.3s ease;
+      background: white;
+    }
+    
+    .donor-card:hover {
+      border-color: #dc2626;
+      transform: translateY(-2px);
+      box-shadow: 0 8px 25px rgba(220, 38, 38, 0.1);
+    }
+    
+    .donor-header {
+      display: flex;
+      align-items: center;
+      gap: 1rem;
+      margin-bottom: 1rem;
+    }
+    
+    .donor-avatar {
+      width: 50px;
+      height: 50px;
+      background: linear-gradient(135deg, #fee2e2, #fecaca);
+      border-radius: 50%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: #dc2626;
+      font-weight: 600;
+      font-size: 1.2rem;
+    }
+    
+    .donor-info h4 {
+      margin: 0 0 0.25rem 0;
+      color: #1f2937;
+      font-size: 1.1rem;
+    }
+    
+    .blood-type {
+      background: #dc2626;
+      color: white;
+      padding: 0.25rem 0.5rem;
+      border-radius: 6px;
+      font-size: 0.8rem;
+      font-weight: 600;
+      display: inline-block;
+    }
+    
+    .availability-badge {
+      margin-left: auto;
+      display: flex;
+      align-items: center;
+      gap: 0.25rem;
+      font-size: 0.8rem;
+      color: #10b981;
+      font-weight: 500;
+    }
+    
+    .donor-details {
+      margin-bottom: 1rem;
+    }
+    
+    .detail-item {
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+      margin-bottom: 0.5rem;
+      color: #6b7280;
+      font-size: 0.9rem;
+    }
+    
+    .detail-item i {
+      color: #9ca3af;
+      width: 16px;
+    }
+    
+    .donor-actions {
+      display: flex;
+      gap: 0.5rem;
+    }
+    
+    .btn-sm {
+      padding: 0.5rem 1rem;
+      font-size: 0.8rem;
+    }
+    
+    .btn-success {
+      background: #10b981;
+      color: white;
+    }
+    
+    .btn-success:hover {
+      background: #059669;
+    }
+    
+    .no-results {
+      text-align: center;
+      padding: 4rem 2rem;
+      color: #6b7280;
+    }
+    
+    .no-results i {
+      font-size: 4rem;
+      margin-bottom: 1rem;
+      opacity: 0.5;
+      color: #dc2626;
+    }
+    
+    .no-results h3 {
+      margin-bottom: 0.5rem;
+      color: #1f2937;
+    }
+    
+    /* Flash Messages */
+    .flash-messages {
+      position: fixed;
+      top: 1rem;
+      right: 1rem;
+      z-index: 1000;
+      max-width: 400px;
+    }
+    
+    .flash-message {
+      display: flex;
+      align-items: center;
+      gap: 0.75rem;
+      padding: 1rem 1.25rem;
+      margin-bottom: 0.75rem;
+      border-radius: 12px;
+      box-shadow: 0 4px 15px rgba(0,0,0,0.1);
+      backdrop-filter: blur(10px);
+      animation: slideIn 0.3s ease-out;
+      position: relative;
+    }
+    
+    .flash-success {
+      background: linear-gradient(135deg, #d1fae5, #a7f3d0);
+      color: #065f46;
+      border: 1px solid #10b981;
+    }
+    
+    .flash-danger {
+      background: linear-gradient(135deg, #fee2e2, #fecaca);
+      color: #991b1b;
+      border: 1px solid #dc2626;
+    }
+    
+    .flash-warning {
+      background: linear-gradient(135deg, #fef3c7, #fde68a);
+      color: #92400e;
+      border: 1px solid #f59e0b;
+    }
+    
+    .flash-info {
+      background: linear-gradient(135deg, #dbeafe, #bfdbfe);
+      color: #1e40af;
+      border: 1px solid #3b82f6;
+    }
+    
+    .flash-close {
+      background: none;
+      border: none;
+      color: inherit;
+      cursor: pointer;
+      padding: 0.25rem;
+      border-radius: 4px;
+      transition: background-color 0.2s;
+      margin-left: auto;
+    }
+    
+    .flash-close:hover {
+      background: rgba(0,0,0,0.1);
+    }
+    
+    @keyframes slideIn {
+      from {
+        transform: translateX(100%);
+        opacity: 0;
+      }
+      to {
+        transform: translateX(0);
+        opacity: 1;
+      }
+    }
+    
+    @media (max-width: 768px) {
+      .page-container {
+        padding: 1rem;
+      }
+      
+      .search-grid {
+        grid-template-columns: 1fr;
+      }
+      
+      .donors-grid {
+        grid-template-columns: 1fr;
+        padding: 1rem;
+      }
+      
+      .search-actions {
+        flex-direction: column;
+      }
+      
+      .results-header {
+        flex-direction: column;
+        gap: 0.5rem;
+        text-align: center;
+      }
+      
+      .navbar {
+        flex-direction: column;
+        gap: 1rem;
+        padding: 1rem;
+      }
+      
+      .flash-messages {
+        left: 1rem;
+        right: 1rem;
+        max-width: none;
+      }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- Flash Messages -->
+  {% with messages = get_flashed_messages(with_categories=true) %}
+    {% if messages %}
+      <div class="flash-messages">
+        {% for category, message in messages %}
+          <div class="flash-message flash-{{ category }}">
+            <i class="fas fa-{% if category == 'success' %}check-circle{% elif category == 'danger' %}exclamation-circle{% elif category == 'warning' %}exclamation-triangle{% else %}info-circle{% endif %}"></i>
+            {{ message }}
+            <button class="flash-close" onclick="this.parentElement.remove()">
+              <i class="fas fa-times"></i>
+            </button>
+          </div>
+        {% endfor %}
+      </div>
+    {% endif %}
+  {% endwith %}
+
+  <!-- Navigation -->
+  <nav class="navbar">
+    <div class="nav-brand">
+      <i class="fas fa-heart"></i>
+      <h1>LifeBlood</h1>
+    </div>
+    <div class="nav-links">
+      <a href="{{ url_for('index') }}" class="nav-link">Home</a>
+      <a href="{{ url_for('dashboard') }}" class="nav-link">Dashboard</a>
+      <a href="{{ url_for('add_donor') }}" class="nav-link">Add Donor</a>
+      <a href="{{ url_for('request_blood') }}" class="nav-link">Request Blood</a>
+      <a href="{{ url_for('logout') }}" class="nav-link logout-btn">
+        <i class="fas fa-sign-out-alt"></i>
+        Logout
+      </a>
+    </div>
+  </nav>
+
+  <!-- Page Container -->
+  <div class="page-container">
+    
+    <!-- Page Header -->
+    <div class="page-header">
+      <div class="header-icon">
+        <i class="fas fa-users"></i>
+      </div>
+      <h1>Blood Donors</h1>
+      <p>Find and connect with blood donors in your area</p>
+    </div>
+
+    <!-- Search Container -->
+    <div class="search-container">
+      <div class="search-header">
+        <i class="fas fa-search"></i>
+        <h3>Search Donors</h3>
+      </div>
+      
+      <form method="get">
+        <div class="search-grid">
+          <div class="form-group">
+            <label for="blood_group">Blood Group</label>
+            <div class="input-group">
+              <i class="fas fa-tint"></i>
+              <input 
+                id="blood_group" 
+                name="blood_group" 
+                type="text" 
+                placeholder="e.g. A+, O-, etc."
+                value="{{ request.args.get('blood_group', '') }}"
+              >
+            </div>
+          </div>
+          
+          <div class="form-group">
+            <label for="city">City</label>
+            <div class="input-group">
+              <i class="fas fa-map-marker-alt"></i>
+              <input 
+                id="city" 
+                name="city" 
+                type="text" 
+                placeholder="Enter city name"
+                value="{{ request.args.get('city', '') }}"
+              >
+            </div>
+          </div>
+        </div>
+        
+        <div class="search-actions">
+          <button type="submit" class="btn btn-primary">
+            <i class="fas fa-search"></i>
+            Search Donors
+          </button>
+          <a href="{{ url_for('donors') }}" class="btn btn-secondary">
+            <i class="fas fa-refresh"></i>
+            Clear Filters
+          </a>
+        </div>
+      </form>
+    </div>
+
+    <!-- Results Container -->
+    <div class="results-container">
+      <div class="results-header">
+        <h3>
+          <i class="fas fa-list"></i>
+          Available Donors
+        </h3>
+        <div class="results-count">{{ donors|length }} donor{{ 's' if donors|length != 1 else '' }} found</div>
+      </div>
+      
+      {% if donors %}
+        <div class="donors-grid">
+          {% for d in donors %}
+            <div class="donor-card">
+              <div class="donor-header">
+                <div class="donor-avatar">
+                  {{ d.name[0].upper() }}
+                </div>
+                <div class="donor-info">
+                  <h4>{{ d.name }}</h4>
+                  <div class="blood-type">{{ d.blood_group }}</div>
+                </div>
+                <div class="availability-badge">
+                  <i class="fas fa-check-circle"></i>
+                  Available
+                </div>
+              </div>
+              
+              <div class="donor-details">
+                <div class="detail-item">
+                  <i class="fas fa-map-marker-alt"></i>
+                  <span>{{ d.city }}</span>
+                </div>
+                
+                {% if d.get('state') %}
+                <div class="detail-item">
+                  <i class="fas fa-map"></i>
+                  <span>{{ d.state }}</span>
+                </div>
+                {% endif %}
+                
+                <div class="detail-item">
+                  <i class="fas fa-phone"></i>
+                  <span>{{ d.phone }}</span>
+                </div>
+                
+                {% if d.get('age') %}
+                <div class="detail-item">
+                  <i class="fas fa-birthday-cake"></i>
+                  <span>{{ d.age }} years old</span>
+                </div>
+                {% endif %}
+                
+                {% if d.notes %}
+                <div class="detail-item">
+                  <i class="fas fa-sticky-note"></i>
+                  <span>{{ d.notes }}</span>
+                </div>
+                {% endif %}
+              </div>
+              
+              <div class="donor-actions">
+                <a href="tel:{{ d.phone }}" class="btn btn-success btn-sm">
+                  <i class="fas fa-phone"></i>
+                  Call Now
+                </a>
+                <a href="https://wa.me/{{ d.phone.replace('+', '').replace('-', '').replace(' ', '') }}" class="btn btn-primary btn-sm" target="_blank">
+                  <i class="fab fa-whatsapp"></i>
+                  WhatsApp
+                </a>
+              </div>
+            </div>
+          {% endfor %}
+        </div>
+      {% else %}
+        <div class="no-results">
+          <i class="fas fa-user-slash"></i>
+          <h3>No donors found</h3>
+          <p>Try adjusting your search criteria or <a href="{{ url_for('add_donor') }}" style="color: #dc2626;">add a new donor</a> to our database.</p>
+        </div>
+      {% endif %}
+    </div>
+  </div>
+
+</body>
+</html>

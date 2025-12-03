@@ -1,0 +1,655 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <title>Dashboard - LifeBlood Portal</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+  <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+  <style>
+    body {
+      font-family: 'Inter', sans-serif;
+      margin: 0;
+      padding: 0;
+      background: linear-gradient(135deg, #f5f7fa 0%, #c3cfe2 100%);
+      min-height: 100vh;
+    }
+    
+    .navbar {
+      background: rgba(255, 255, 255, 0.95);
+      backdrop-filter: blur(10px);
+      color: #333;
+      padding: 1rem 2rem;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      box-shadow: 0 2px 20px rgba(0,0,0,0.1);
+      position: sticky;
+      top: 0;
+      z-index: 100;
+    }
+    
+    .nav-brand {
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+    }
+    
+    .nav-brand i {
+      color: #dc2626;
+      font-size: 1.5rem;
+    }
+    
+    .nav-brand h1 {
+      margin: 0;
+      font-size: 1.5rem;
+      font-weight: 700;
+      color: #1f2937;
+    }
+    
+    .nav-links {
+      display: flex;
+      align-items: center;
+      gap: 1rem;
+    }
+    
+    .nav-link {
+      color: #374151;
+      text-decoration: none;
+      padding: 0.5rem 1rem;
+      border-radius: 8px;
+      font-weight: 500;
+      transition: all 0.3s ease;
+    }
+    
+    .nav-link:hover {
+      background: #fee2e2;
+      color: #dc2626;
+    }
+    
+    .logout-btn {
+      background: #ef4444;
+      color: white !important;
+    }
+    
+    .logout-btn:hover {
+      background: #dc2626;
+    }
+    
+    .dashboard-container {
+      max-width: 1200px;
+      margin: 0 auto;
+      padding: 2rem;
+    }
+    
+    .dashboard-header {
+      background: white;
+      padding: 2rem;
+      border-radius: 16px;
+      box-shadow: 0 4px 20px rgba(0,0,0,0.1);
+      margin-bottom: 2rem;
+      text-align: center;
+    }
+    
+    .welcome-section {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 1rem;
+      margin-bottom: 1rem;
+    }
+    
+    .user-avatar {
+      width: 60px;
+      height: 60px;
+      background: linear-gradient(135deg, #fee2e2, #fecaca);
+      border-radius: 50%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: #dc2626;
+      font-size: 1.5rem;
+      font-weight: 600;
+    }
+    
+    .welcome-text h2 {
+      margin: 0;
+      font-size: 1.5rem;
+      color: #1f2937;
+    }
+    
+    .welcome-text p {
+      margin: 0.25rem 0 0 0;
+      color: #6b7280;
+      font-size: 0.9rem;
+    }
+    
+    .dashboard-stats {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+      gap: 1.5rem;
+      margin-bottom: 2rem;
+    }
+    
+    .stat-card {
+      background: white;
+      padding: 1.5rem;
+      border-radius: 16px;
+      box-shadow: 0 4px 20px rgba(0,0,0,0.1);
+      display: flex;
+      align-items: center;
+      gap: 1rem;
+      transition: transform 0.3s ease;
+    }
+    
+    .stat-card:hover {
+      transform: translateY(-2px);
+    }
+    
+    .stat-icon {
+      width: 50px;
+      height: 50px;
+      background: linear-gradient(135deg, #fee2e2, #fecaca);
+      border-radius: 50%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: #dc2626;
+    }
+    
+    .stat-icon.success {
+      background: linear-gradient(135deg, #d1fae5, #a7f3d0);
+      color: #10b981;
+    }
+    
+    .stat-icon.warning {
+      background: linear-gradient(135deg, #fef3c7, #fde68a);
+      color: #f59e0b;
+    }
+    
+    .stat-info h3 {
+      margin: 0;
+      font-size: 1.5rem;
+      color: #1f2937;
+    }
+    
+    .stat-info p {
+      margin: 0;
+      color: #6b7280;
+      font-size: 0.9rem;
+    }
+    
+    .dashboard-content {
+      display: grid;
+      grid-template-columns: 2fr 1fr;
+      gap: 2rem;
+    }
+    
+    .content-section {
+      background: white;
+      border-radius: 16px;
+      box-shadow: 0 4px 20px rgba(0,0,0,0.1);
+      overflow: hidden;
+    }
+    
+    .section-header {
+      padding: 1.5rem;
+      border-bottom: 1px solid #e5e7eb;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+    
+    .section-header h3 {
+      margin: 0;
+      color: #1f2937;
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+    }
+    
+    .requests-list {
+      padding: 1.5rem;
+    }
+    
+    .request-card {
+      border: 1px solid #e5e7eb;
+      border-radius: 12px;
+      padding: 1rem;
+      margin-bottom: 1rem;
+      transition: all 0.3s ease;
+    }
+    
+    .request-card:hover {
+      border-color: #dc2626;
+      box-shadow: 0 2px 10px rgba(220, 38, 38, 0.1);
+    }
+    
+    .request-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 0.5rem;
+    }
+    
+    .patient-name {
+      font-weight: 600;
+      color: #1f2937;
+      font-size: 1.1rem;
+    }
+    
+    .blood-type {
+      background: #dc2626;
+      color: white;
+      padding: 0.25rem 0.5rem;
+      border-radius: 6px;
+      font-size: 0.8rem;
+      font-weight: 600;
+    }
+    
+    .request-details {
+      display: flex;
+      gap: 1rem;
+      align-items: center;
+      font-size: 0.9rem;
+      color: #6b7280;
+      margin-bottom: 0.5rem;
+    }
+    
+    .contact-info {
+      font-size: 0.9rem;
+      color: #374151;
+      font-weight: 500;
+    }
+    
+    .empty-state {
+      text-align: center;
+      padding: 3rem;
+      color: #6b7280;
+    }
+    
+    .empty-state i {
+      font-size: 3rem;
+      margin-bottom: 1rem;
+      opacity: 0.5;
+    }
+    
+    .quick-actions {
+      background: white;
+      border-radius: 16px;
+      box-shadow: 0 4px 20px rgba(0,0,0,0.1);
+      padding: 1.5rem;
+    }
+    
+    .quick-actions h3 {
+      margin: 0 0 1.5rem 0;
+      color: #1f2937;
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+    }
+    
+    .action-buttons {
+      display: flex;
+      flex-direction: column;
+      gap: 1rem;
+    }
+    
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.5rem;
+      padding: 1rem;
+      border-radius: 12px;
+      text-decoration: none;
+      font-weight: 600;
+      font-size: 0.9rem;
+      transition: all 0.3s ease;
+      text-align: center;
+      justify-content: center;
+    }
+    
+    .btn-primary {
+      background: #dc2626;
+      color: white;
+    }
+    
+    .btn-primary:hover {
+      background: #b91c1c;
+      transform: translateY(-2px);
+      box-shadow: 0 4px 15px rgba(220, 38, 38, 0.3);
+    }
+    
+    .btn-secondary {
+      background: #f3f4f6;
+      color: #374151;
+      border: 2px solid #e5e7eb;
+    }
+    
+    .btn-secondary:hover {
+      background: #e5e7eb;
+      border-color: #d1d5db;
+      transform: translateY(-2px);
+    }
+    
+    .impact-widget {
+      margin-top: 2rem;
+      padding: 1.5rem;
+      background: linear-gradient(135deg, #fee2e2, #fecaca);
+      border-radius: 16px;
+      text-align: center;
+    }
+    
+    .impact-widget h4 {
+      margin: 0 0 1rem 0;
+      color: #dc2626;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 0.5rem;
+    }
+    
+    .impact-stats {
+      display: flex;
+      justify-content: space-around;
+      gap: 1rem;
+    }
+    
+    .impact-stat {
+      text-align: center;
+    }
+    
+    .impact-stat .number {
+      display: block;
+      font-size: 1.5rem;
+      font-weight: 700;
+      color: #dc2626;
+    }
+    
+    .impact-stat .label {
+      font-size: 0.8rem;
+      color: #6b7280;
+    }
+    
+    /* Flash Messages */
+    .flash-messages {
+      position: fixed;
+      top: 1rem;
+      right: 1rem;
+      z-index: 1000;
+      max-width: 400px;
+    }
+    
+    .flash-message {
+      display: flex;
+      align-items: center;
+      gap: 0.75rem;
+      padding: 1rem 1.25rem;
+      margin-bottom: 0.75rem;
+      border-radius: 12px;
+      box-shadow: 0 4px 15px rgba(0,0,0,0.1);
+      backdrop-filter: blur(10px);
+      animation: slideIn 0.3s ease-out;
+      position: relative;
+    }
+    
+    .flash-success {
+      background: linear-gradient(135deg, #d1fae5, #a7f3d0);
+      color: #065f46;
+      border: 1px solid #10b981;
+    }
+    
+    .flash-danger {
+      background: linear-gradient(135deg, #fee2e2, #fecaca);
+      color: #991b1b;
+      border: 1px solid #dc2626;
+    }
+    
+    .flash-warning {
+      background: linear-gradient(135deg, #fef3c7, #fde68a);
+      color: #92400e;
+      border: 1px solid #f59e0b;
+    }
+    
+    .flash-info {
+      background: linear-gradient(135deg, #dbeafe, #bfdbfe);
+      color: #1e40af;
+      border: 1px solid #3b82f6;
+    }
+    
+    .flash-close {
+      background: none;
+      border: none;
+      color: inherit;
+      cursor: pointer;
+      padding: 0.25rem;
+      border-radius: 4px;
+      transition: background-color 0.2s;
+      margin-left: auto;
+    }
+    
+    .flash-close:hover {
+      background: rgba(0,0,0,0.1);
+    }
+    
+    @keyframes slideIn {
+      from {
+        transform: translateX(100%);
+        opacity: 0;
+      }
+      to {
+        transform: translateX(0);
+        opacity: 1;
+      }
+    }
+    
+    @media (max-width: 768px) {
+      .dashboard-content {
+        grid-template-columns: 1fr;
+      }
+      
+      .dashboard-stats {
+        grid-template-columns: 1fr;
+      }
+      
+      .welcome-section {
+        flex-direction: column;
+        text-align: center;
+      }
+      
+      .impact-stats {
+        flex-direction: column;
+        gap: 1rem;
+      }
+      
+      .navbar {
+        flex-direction: column;
+        gap: 1rem;
+        padding: 1rem;
+      }
+      
+      .flash-messages {
+        left: 1rem;
+        right: 1rem;
+        max-width: none;
+      }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- Flash Messages -->
+  {% with messages = get_flashed_messages(with_categories=true) %}
+    {% if messages %}
+      <div class="flash-messages">
+        {% for category, message in messages %}
+          <div class="flash-message flash-{{ category }}">
+            <i class="fas fa-{% if category == 'success' %}check-circle{% elif category == 'danger' %}exclamation-circle{% elif category == 'warning' %}exclamation-triangle{% else %}info-circle{% endif %}"></i>
+            {{ message }}
+            <button class="flash-close" onclick="this.parentElement.remove()">
+              <i class="fas fa-times"></i>
+            </button>
+          </div>
+        {% endfor %}
+      </div>
+    {% endif %}
+  {% endwith %}
+
+  <!-- Navigation -->
+  <nav class="navbar">
+    <div class="nav-brand">
+      <i class="fas fa-heart"></i>
+      <h1>LifeBlood</h1>
+    </div>
+    <div class="nav-links">
+      <a href="{{ url_for('index') }}" class="nav-link">Home</a>
+      <a href="{{ url_for('logout') }}" class="nav-link logout-btn">
+        <i class="fas fa-sign-out-alt"></i>
+        Logout
+      </a>
+    </div>
+  </nav>
+
+  <!-- Dashboard Container -->
+  <div class="dashboard-container">
+    
+    <!-- Dashboard Header -->
+    <div class="dashboard-header">
+      <div class="welcome-section">
+        <div class="user-avatar">
+          {{ user.name[0].upper() }}
+        </div>
+        <div class="welcome-text">
+          <h2>Welcome back, {{ user.name }}!</h2>
+          <p>Here's what's happening in your community</p>
+        </div>
+      </div>
+    </div>
+
+    <!-- Dashboard Stats -->
+    <div class="dashboard-stats">
+      <div class="stat-card">
+        <div class="stat-icon">
+          <i class="fas fa-users"></i>
+        </div>
+        <div class="stat-info">
+          <h3>{{ requests|length }}</h3>
+          <p>Active Requests</p>
+        </div>
+      </div>
+      
+      <div class="stat-card">
+        <div class="stat-icon success">
+          <i class="fas fa-heart"></i>
+        </div>
+        <div class="stat-info">
+          <h3>125</h3>
+          <p>Lives Saved</p>
+        </div>
+      </div>
+      
+      <div class="stat-card">
+        <div class="stat-icon warning">
+          <i class="fas fa-bell"></i>
+        </div>
+        <div class="stat-info">
+          <h3>3</h3>
+          <p>Urgent Cases</p>
+        </div>
+      </div>
+    </div>
+
+    <!-- Dashboard Content -->
+    <div class="dashboard-content">
+      
+      <!-- Recent Requests Section -->
+      <div class="content-section">
+        <div class="section-header">
+          <h3>
+            <i class="fas fa-list"></i>
+            Recent Blood Requests
+          </h3>
+          <span class="section-count">{{ requests|length }} requests</span>
+        </div>
+        
+        <div class="requests-list">
+          {% for r in requests %}
+            <div class="request-card">
+              <div class="request-header">
+                <div class="patient-name">{{ r.patient_name }}</div>
+                <div class="blood-type">{{ r.blood_group }}</div>
+              </div>
+              <div class="request-details">
+                <span><i class="fas fa-map-marker-alt"></i> {{ r.city }}</span>
+                {% if r.hospital %}
+                <span><i class="fas fa-hospital"></i> {{ r.hospital }}</span>
+                {% endif %}
+              </div>
+              <div class="contact-info">
+                <i class="fas fa-phone"></i> {{ r.contact }}
+              </div>
+              {% if r.notes %}
+              <div style="margin-top: 0.5rem; font-size: 0.9rem; color: #6b7280;">
+                {{ r.notes }}
+              </div>
+              {% endif %}
+            </div>
+          {% else %}
+            <div class="empty-state">
+              <i class="fas fa-inbox"></i>
+              <h4>No requests yet</h4>
+              <p>Blood requests will appear here when they are posted.</p>
+            </div>
+          {% endfor %}
+        </div>
+      </div>
+
+      <!-- Quick Actions Sidebar -->
+      <div class="quick-actions">
+        <h3>
+          <i class="fas fa-bolt"></i>
+          Quick Actions
+        </h3>
+        
+        <div class="action-buttons">
+          <a href="{{ url_for('donors') }}" class="btn btn-primary">
+            <i class="fas fa-search"></i>
+            Search Donors
+          </a>
+          <a href="{{ url_for('add_donor') }}" class="btn btn-secondary">
+            <i class="fas fa-plus"></i>
+            Add Donor
+          </a>
+          <a href="{{ url_for('request_blood') }}" class="btn btn-secondary">
+            <i class="fas fa-bell"></i>
+            Request Blood
+          </a>
+        </div>
+
+        <!-- Impact Widget -->
+        <div class="impact-widget">
+          <h4>
+            <i class="fas fa-chart-line"></i>
+            Your Impact
+          </h4>
+          <div class="impact-stats">
+            <div class="impact-stat">
+              <span class="number">15</span>
+              <span class="label">Donations</span>
+            </div>
+            <div class="impact-stat">
+              <span class="number">3</span>
+              <span class="label">Lives Saved</span>
+            </div>
+            <div class="impact-stat">
+              <span class="number">2</span>
+              <span class="label">Requests</span>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+</body>
+</html>

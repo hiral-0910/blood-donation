@@ -1,0 +1,535 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <title>Request Blood - LifeBlood Portal</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+  <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+  <style>
+    body {
+      font-family: 'Inter', sans-serif;
+      margin: 0;
+      padding: 0;
+      background: linear-gradient(135deg, #f5f7fa 0%, #c3cfe2 100%);
+      min-height: 100vh;
+    }
+    
+    .navbar {
+      background: rgba(255, 255, 255, 0.95);
+      backdrop-filter: blur(10px);
+      color: #333;
+      padding: 1rem 2rem;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      box-shadow: 0 2px 20px rgba(0,0,0,0.1);
+      position: sticky;
+      top: 0;
+      z-index: 100;
+    }
+    
+    .nav-brand {
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+    }
+    
+    .nav-brand i {
+      color: #dc2626;
+      font-size: 1.5rem;
+    }
+    
+    .nav-brand h1 {
+      margin: 0;
+      font-size: 1.5rem;
+      font-weight: 700;
+      color: #1f2937;
+    }
+    
+    .nav-links {
+      display: flex;
+      align-items: center;
+      gap: 1rem;
+    }
+    
+    .nav-link {
+      color: #374151;
+      text-decoration: none;
+      padding: 0.5rem 1rem;
+      border-radius: 8px;
+      font-weight: 500;
+      transition: all 0.3s ease;
+    }
+    
+    .nav-link:hover {
+      background: #fee2e2;
+      color: #dc2626;
+    }
+    
+    .logout-btn {
+      background: #ef4444;
+      color: white !important;
+    }
+    
+    .logout-btn:hover {
+      background: #dc2626;
+      color: white !important;
+    }
+    
+    .page-container {
+      max-width: 700px;
+      margin: 0 auto;
+      padding: 2rem;
+    }
+    
+    .page-header {
+      text-align: center;
+      margin-bottom: 3rem;
+    }
+    
+    .header-icon {
+      width: 80px;
+      height: 80px;
+      background: linear-gradient(135deg, #fee2e2, #fecaca);
+      border-radius: 50%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      margin: 0 auto 1rem;
+      color: #dc2626;
+      font-size: 2rem;
+    }
+    
+    .page-header h1 {
+      font-size: 2rem;
+      color: #1f2937;
+      margin-bottom: 0.5rem;
+    }
+    
+    .page-header p {
+      color: #6b7280;
+      font-size: 1rem;
+    }
+    
+    .form-container {
+      background: white;
+      padding: 2.5rem;
+      border-radius: 20px;
+      box-shadow: 0 10px 40px rgba(0,0,0,0.1);
+    }
+    
+    .urgent-notice {
+      background: linear-gradient(135deg, #fef3c7, #fde68a);
+      border: 1px solid #f59e0b;
+      border-radius: 12px;
+      padding: 1rem;
+      margin-bottom: 2rem;
+      display: flex;
+      align-items: flex-start;
+      gap: 0.5rem;
+    }
+    
+    .urgent-notice i {
+      color: #f59e0b;
+      margin-top: 0.2rem;
+    }
+    
+    .urgent-notice p {
+      margin: 0;
+      color: #92400e;
+      font-size: 0.9rem;
+      font-weight: 500;
+    }
+    
+    .form-group {
+      margin-bottom: 1.5rem;
+    }
+    
+    .form-group label {
+      display: block;
+      margin-bottom: 0.5rem;
+      font-weight: 600;
+      color: #374151;
+      font-size: 0.9rem;
+    }
+    
+    .input-group {
+      position: relative;
+    }
+    
+    .input-group i {
+      position: absolute;
+      left: 1rem;
+      top: 50%;
+      transform: translateY(-50%);
+      color: #9ca3af;
+      font-size: 1rem;
+    }
+    
+    .input-group input,
+    .input-group select,
+    .input-group textarea {
+      width: 100%;
+      padding: 0.75rem 1rem 0.75rem 2.5rem;
+      border: 2px solid #e5e7eb;
+      border-radius: 12px;
+      font-size: 1rem;
+      transition: all 0.3s ease;
+      font-family: inherit;
+    }
+    
+    .input-group input:focus,
+    .input-group select:focus,
+    .input-group textarea:focus {
+      outline: none;
+      border-color: #dc2626;
+      box-shadow: 0 0 0 3px rgba(220, 38, 38, 0.1);
+    }
+    
+    .input-group input::placeholder,
+    .input-group textarea::placeholder {
+      color: #9ca3af;
+    }
+    
+    .input-group textarea {
+      resize: vertical;
+      min-height: 100px;
+    }
+    
+    .form-row {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+      gap: 1rem;
+    }
+    
+    .blood-group-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(100px, 1fr));
+      gap: 0.5rem;
+      margin-bottom: 1rem;
+    }
+    
+    .blood-group-option {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 0.75rem;
+      border: 2px solid #e5e7eb;
+      border-radius: 8px;
+      cursor: pointer;
+      transition: all 0.3s ease;
+      font-weight: 600;
+      font-size: 0.9rem;
+      color: #374151;
+    }
+    
+    .blood-group-option:hover {
+      border-color: #dc2626;
+      background: #fee2e2;
+    }
+    
+    .blood-group-option.selected {
+      border-color: #dc2626;
+      background: #dc2626;
+      color: white;
+    }
+    
+    .blood-group-option input[type="radio"] {
+      display: none;
+    }
+    
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.5rem;
+      padding: 1rem 2rem;
+      border: none;
+      border-radius: 12px;
+      font-size: 1rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.3s ease;
+      text-decoration: none;
+      justify-content: center;
+      width: 100%;
+    }
+    
+    .btn-primary {
+      background: linear-gradient(135deg, #dc2626, #b91c1c);
+      color: white;
+      box-shadow: 0 4px 15px rgba(220, 38, 38, 0.3);
+    }
+    
+    .btn-primary:hover {
+      background: linear-gradient(135deg, #b91c1c, #991b1b);
+      transform: translateY(-2px);
+      box-shadow: 0 6px 20px rgba(220, 38, 38, 0.4);
+    }
+    
+    .btn-secondary {
+      background: #f3f4f6;
+      color: #374151;
+      border: 2px solid #e5e7eb;
+      margin-right: 1rem;
+      width: auto;
+    }
+    
+    .btn-secondary:hover {
+      background: #e5e7eb;
+      border-color: #d1d5db;
+      transform: translateY(-2px);
+    }
+    
+    .form-actions {
+      display: flex;
+      gap: 1rem;
+      margin-top: 2rem;
+    }
+    
+    .info-box {
+      background: linear-gradient(135deg, #eff6ff, #dbeafe);
+      border: 1px solid #93c5fd;
+      border-radius: 12px;
+      padding: 1rem;
+      margin-bottom: 1.5rem;
+      display: flex;
+      align-items: flex-start;
+      gap: 0.5rem;
+    }
+    
+    .info-box i {
+      color: #2563eb;
+      margin-top: 0.2rem;
+    }
+    
+    .info-box p {
+      margin: 0;
+      color: #1e40af;
+      font-size: 0.9rem;
+    }
+    
+    @media (max-width: 768px) {
+      .page-container {
+        padding: 1rem;
+      }
+      
+      .form-container {
+        padding: 1.5rem;
+      }
+      
+      .form-row {
+        grid-template-columns: 1fr;
+      }
+      
+      .blood-group-grid {
+        grid-template-columns: repeat(2, 1fr);
+      }
+      
+      .form-actions {
+        flex-direction: column;
+      }
+      
+      .btn-secondary {
+        margin-right: 0;
+        margin-bottom: 1rem;
+      }
+      
+      .navbar {
+        flex-direction: column;
+        gap: 1rem;
+        padding: 1rem;
+      }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- Navigation -->
+  <nav class="navbar">
+    <div class="nav-brand">
+      <i class="fas fa-heart"></i>
+      <h1>LifeBlood</h1>
+    </div>
+    <div class="nav-links">
+      <a href="{{ url_for('index') }}" class="nav-link">Home</a>
+      <a href="{{ url_for('dashboard') }}" class="nav-link">Dashboard</a>
+      <a href="{{ url_for('donors') }}" class="nav-link">Donors</a>
+      <a href="{{ url_for('logout') }}" class="nav-link logout-btn">
+        <i class="fas fa-sign-out-alt"></i>
+        Logout
+      </a>
+    </div>
+  </nav>
+
+  <!-- Page Container -->
+  <div class="page-container">
+    
+    <!-- Page Header -->
+    <div class="page-header">
+      <div class="header-icon">
+        <i class="fas fa-bell"></i>
+      </div>
+      <h1>Request Blood</h1>
+      <p>Post an urgent blood request to connect with donors</p>
+    </div>
+
+    <!-- Form Container -->
+    <div class="form-container">
+      
+      <!-- Urgent Notice -->
+      <div class="urgent-notice">
+        <i class="fas fa-exclamation-triangle"></i>
+        <p><strong>Urgent:</strong> Blood requests are time-sensitive. Please ensure all information is accurate and contact details are correct.</p>
+      </div>
+
+      <form method="post">
+        
+        <!-- Patient Information -->
+        <div class="form-group">
+          <label for="patient_name">Patient Name *</label>
+          <div class="input-group">
+            <i class="fas fa-user-injured"></i>
+            <input 
+              id="patient_name" 
+              name="patient_name" 
+              type="text" 
+              required 
+              placeholder="Enter patient's full name"
+            >
+          </div>
+        </div>
+
+        <!-- Blood Group -->
+        <div class="form-group">
+          <label>Blood Group Required *</label>
+          <div class="blood-group-grid">
+            <label class="blood-group-option">
+              <input type="radio" name="blood_group" value="A+" required>
+              A+
+            </label>
+            <label class="blood-group-option">
+              <input type="radio" name="blood_group" value="A-" required>
+              A-
+            </label>
+            <label class="blood-group-option">
+              <input type="radio" name="blood_group" value="B+" required>
+              B+
+            </label>
+            <label class="blood-group-option">
+              <input type="radio" name="blood_group" value="B-" required>
+              B-
+            </label>
+            <label class="blood-group-option">
+              <input type="radio" name="blood_group" value="AB+" required>
+              AB+
+            </label>
+            <label class="blood-group-option">
+              <input type="radio" name="blood_group" value="AB-" required>
+              AB-
+            </label>
+            <label class="blood-group-option">
+              <input type="radio" name="blood_group" value="O+" required>
+              O+
+            </label>
+            <label class="blood-group-option">
+              <input type="radio" name="blood_group" value="O-" required>
+              O-
+            </label>
+          </div>
+        </div>
+
+        <!-- Location Information -->
+        <div class="form-row">
+          <div class="form-group">
+            <label for="city">City *</label>
+            <div class="input-group">
+              <i class="fas fa-map-marker-alt"></i>
+              <input 
+                id="city" 
+                name="city" 
+                type="text" 
+                required 
+                placeholder="Enter city"
+              >
+            </div>
+          </div>
+          
+          <div class="form-group">
+            <label for="hospital">Hospital/Clinic</label>
+            <div class="input-group">
+              <i class="fas fa-hospital"></i>
+              <input 
+                id="hospital" 
+                name="hospital" 
+                type="text" 
+                placeholder="Hospital or clinic name"
+              >
+            </div>
+          </div>
+        </div>
+
+        <!-- Contact Information -->
+        <div class="form-group">
+          <label for="contact">Contact Number *</label>
+          <div class="input-group">
+            <i class="fas fa-phone"></i>
+            <input 
+              id="contact" 
+              name="contact" 
+              type="tel" 
+              required 
+              placeholder="Enter contact number"
+            >
+          </div>
+        </div>
+
+        <!-- Additional Information -->
+        <div class="info-box">
+          <i class="fas fa-info-circle"></i>
+          <p>Please provide any additional details that might help donors understand the urgency and requirements.</p>
+        </div>
+
+        <div class="form-group">
+          <label for="notes">Additional Notes</label>
+          <div class="input-group">
+            <i class="fas fa-sticky-note"></i>
+            <textarea 
+              id="notes" 
+              name="notes" 
+              placeholder="Include any additional information like urgency level, specific requirements, or special instructions for donors..."
+            ></textarea>
+          </div>
+        </div>
+
+        <!-- Form Actions -->
+        <div class="form-actions">
+          <a href="{{ url_for('donors') }}" class="btn btn-secondary">
+            <i class="fas fa-search"></i>
+            Search Donors First
+          </a>
+          <button type="submit" class="btn btn-primary">
+            <i class="fas fa-paper-plane"></i>
+            Post Blood Request
+          </button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <script>
+    // Blood group selection styling
+    document.querySelectorAll('.blood-group-option input[type="radio"]').forEach(radio => {
+      radio.addEventListener('change', function() {
+        // Remove selected class from all options
+        document.querySelectorAll('.blood-group-option').forEach(option => {
+          option.classList.remove('selected');
+        });
+        // Add selected class to the chosen option
+        this.closest('.blood-group-option').classList.add('selected');
+      });
+    });
+  </script>
+
+</body>
+</html>
